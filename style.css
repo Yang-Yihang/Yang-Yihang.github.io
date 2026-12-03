@@ -1,0 +1,237 @@
+/* Personal site styles. Follows Modern Web Guidance (css, typography, dark-mode,
+   accessibility): cascade layers, light-dark() tokens with a prefers-color-scheme
+   fallback, rem/clamp type, logical properties, :focus-visible rings. */
+
+@layer base, layout, components;
+
+:root {
+  --gray-0: #fbfaf8;
+  --gray-1: #f0eee9;
+  --gray-5: #5c5a55;
+  --gray-8: #26251f;
+  --gray-9: #161512;
+  --dark-0: #121316;
+  --dark-1: #1c1e23;
+  --dark-5: #a3a6ad;
+  --dark-9: #ecedef;
+  --amber-light: #8a4b00;
+  --amber-dark: #f2b45c;
+
+  --surface: var(--gray-0);
+  --surface-raised: var(--gray-1);
+  --text: var(--gray-9);
+  --text-muted: var(--gray-5);
+  --accent: var(--amber-light);
+
+  @media (prefers-color-scheme: dark) {
+    --surface: var(--dark-0);
+    --surface-raised: var(--dark-1);
+    --text: var(--dark-9);
+    --text-muted: var(--dark-5);
+    --accent: var(--amber-dark);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --surface: light-dark(var(--gray-0), var(--dark-0));
+    --surface-raised: light-dark(var(--gray-1), var(--dark-1));
+    --text: light-dark(var(--gray-9), var(--dark-9));
+    --text-muted: light-dark(var(--gray-5), var(--dark-5));
+    --accent: light-dark(var(--amber-light), var(--amber-dark));
+  }
+
+  color-scheme: light dark;
+  accent-color: var(--accent);
+
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --measure: 62ch;
+  --space-s: 0.75rem;
+  --space-m: 1.5rem;
+  --space-l: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+  --radius: 1rem;
+}
+
+@layer base {
+  html {
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.6;
+  }
+
+  body {
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  h1, h2, h3 {
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: var(--accent);
+    text-underline-offset: 0.2em;
+  }
+
+  :where(a:any-link):focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 0.25rem;
+  }
+
+  img {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+}
+
+@layer layout {
+  .site-header,
+  main,
+  .site-footer {
+    max-inline-size: 60rem;
+    margin-inline: auto;
+    padding-inline: var(--space-m);
+  }
+
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-block: var(--space-m);
+  }
+
+  main > section {
+    padding-block: var(--space-l) 0;
+  }
+
+  main > section > :where(p, ol, ul) {
+    max-inline-size: var(--measure);
+  }
+
+  .site-footer {
+    padding-block: var(--space-l);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+}
+
+@layer components {
+  .wordmark {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .site-header nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem var(--space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-header nav a {
+    display: inline-block;
+    min-block-size: 1.5rem;
+    padding-block: 0.25rem;
+    color: var(--text-muted);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--accent);
+    }
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
+    gap: var(--space-l);
+
+    @media (width < 40rem) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .hero h1 {
+    margin-block: 0 var(--space-s);
+    font-size: clamp(2.25rem, 1.5rem + 3.5vw, 4rem);
+  }
+
+  .lede {
+    margin-block: 0 var(--space-m);
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  }
+
+  .tags {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+  }
+
+  .hero-photo {
+    margin: 0;
+
+    img {
+      display: block;
+      inline-size: 100%;
+      max-block-size: 28rem;
+      object-fit: cover;
+      border-radius: var(--radius);
+    }
+
+    figcaption {
+      margin-block-start: 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+    }
+
+    @media (width < 40rem) {
+      img {
+        max-block-size: 18rem;
+      }
+    }
+  }
+
+  .timeline {
+    display: grid;
+    gap: var(--space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      padding: var(--space-s) var(--space-m);
+      border-inline-start: 3px solid var(--accent);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      background: var(--surface-raised);
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1.125rem;
+    }
+
+    p {
+      margin: 0.25rem 0 0;
+      color: var(--text-muted);
+    }
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    padding: 0;
+    list-style: none;
+  }
+}

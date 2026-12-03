@@ -6,73 +6,95 @@
   <meta name="color-scheme" content="light dark">
   <title>Yihang Yang | ML research, ranking and recommendation systems</title>
   <meta name="description" content="Yihang Yang: Yale PhD in computer engineering, formerly ranking and recommendation at Meta, now ML research at Citadel Securities.">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="site-header">
-    <a class="wordmark" href="/">Yihang Yang</a>
-    <nav aria-label="Primary">
-      <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#path">Path</a></li>
-        <li><a href="#now">Now</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
-  </header>
+  <a class="skip-link" href="#main-title">Skip to content</a>
 
-  <main>
+  <div class="header-bar">
+    <header class="site-header">
+      <a class="wordmark" href="/"><span class="wordmark-mark" aria-hidden="true">YY</span> Yihang Yang</a>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#path">Path</a></li>
+          <li><a href="#now">Now</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+  </div>
+
+  <main id="main">
     <section class="hero">
       <div class="hero-text">
-        <h1 id="title">Hi, I'm Yihang.</h1>
+        <p class="eyebrow">Hi, I'm</p>
+        <h1 id="main-title" tabindex="-1"><span class="gradient-text">Yihang Yang</span></h1>
         <p class="lede">I build systems that learn from scale, and lately I've been thinking a lot about what happens <em>after</em> they learn.</p>
-        <p class="tags">New York · Ranking → ML research</p>
+        <ul class="chips">
+          <li>New York</li>
+          <li>Yale PhD</li>
+          <li>Ranking → ML research</li>
+        </ul>
+        <a class="cta" href="#contact">Get in touch <span aria-hidden="true">→</span></a>
       </div>
       <figure class="hero-photo">
-        <img src="images/potato.jpg" alt="Potato, a golden retriever, mid-smile"
-             width="1000" height="1500" fetchpriority="high">
-        <figcaption>Potato. Yes, Potato is real.</figcaption>
+        <div class="photo-frame">
+          <img src="images/potato-anime.webp" alt="Anime illustration of Potato, a golden retriever, smiling with his tongue out"
+               width="1000" height="1000" fetchpriority="high">
+        </div>
+        <figcaption>Potato, anime edition. Yes, Potato is real.</figcaption>
       </figure>
     </section>
 
     <section id="about">
-      <h2 id="about-h">About</h2>
+      <h2><span class="num" aria-hidden="true">01</span> About</h2>
       <p>For the past several years I've worked on <strong>large-scale recommendation and ranking systems</strong>: transformer-based foundation models, deep learning ranking, and the embedding infrastructure that makes all of it run in production at Meta. It's the kind of work where the math is elegant and the pager alerts are not.</p>
       <p>Before that: a PhD at Yale, with earlier stops at Waterloo and USTC. Publications span EDA (ICCAD, ASP-DAC) and ML (KDD).</p>
     </section>
 
     <section id="path">
-      <h2 id="path-h">Path</h2>
+      <h2><span class="num" aria-hidden="true">02</span> Path</h2>
       <ol class="timeline">
         <li>
+          <span class="step" aria-hidden="true">1</span>
           <h3>Yale University</h3>
           <p>PhD, Computer Engineering</p>
         </li>
         <li>
+          <span class="step" aria-hidden="true">2</span>
           <h3>Meta</h3>
           <p>Instagram Reels and Instagram/Facebook Search: ranking at scale</p>
         </li>
-        <li>
+        <li class="current">
+          <span class="step" aria-hidden="true">3</span>
           <h3>Citadel Securities</h3>
           <p>ML research</p>
+          <span class="badge">Now</span>
         </li>
       </ol>
     </section>
 
     <section id="now">
-      <h2 id="now-h">Now</h2>
+      <h2><span class="num" aria-hidden="true">03</span> Now</h2>
       <p>I'm moving from Meta into <strong>quantitative ML research at Citadel Securities</strong>. It's a shift from consumer-scale ranking to markets: different feedback loops, a different notion of "ground truth", and the same underlying question of how to build models that make good decisions under uncertainty.</p>
     </section>
 
     <section id="contact">
-      <h2 id="contact-h">Contact</h2>
-      <p>Ask me about embedding infrastructure, ranking systems, or why I keep switching fields.</p>
-      <ul class="links">
-        <li><a href="mailto:yihangyang.ai@gmail.com">Email</a></li>
-        <li><a href="https://www.linkedin.com/in/yihang-yang/">LinkedIn</a></li>
-        <li><a href="https://scholar.google.com/citations?user=tDEqd6sAAAAJ&amp;hl=en">Google Scholar</a></li>
-        <li><a href="https://github.com/Yang-Yihang">GitHub</a></li>
-      </ul>
+      <div class="contact-card">
+        <h2><span class="num" aria-hidden="true">04</span> Contact</h2>
+        <p>Ask me about embedding infrastructure, ranking systems, or why I keep switching fields.</p>
+        <ul class="links">
+          <li><a class="pill pill-primary" href="mailto:yihangyang.ai@gmail.com">Email</a></li>
+          <li><a class="pill" href="https://www.linkedin.com/in/yihang-yang/">LinkedIn <span aria-hidden="true">↗</span></a></li>
+          <li><a class="pill" href="https://scholar.google.com/citations?user=tDEqd6sAAAAJ&amp;hl=en">Google Scholar <span aria-hidden="true">↗</span></a></li>
+          <li><a class="pill" href="https://github.com/Yang-Yihang">GitHub <span aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
     </section>
   </main>
 

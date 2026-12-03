@@ -1,42 +1,81 @@
-/* Personal site styles. Follows Modern Web Guidance (css, typography, dark-mode,
-   accessibility): cascade layers, light-dark() tokens with a prefers-color-scheme
-   fallback, rem/clamp type, logical properties, :focus-visible rings. */
+/* Personal site styles, built from Modern Web Guidance (local checkout in
+   Research/modern-web-guidance): css, typography, dark-mode, color,
+   visual-effects, accessibility, motion, scroll-entry-exit-effects,
+   scroll-progress-indicator, state-aware-sticky-headers.
 
-@layer base, layout, components;
+   Structure: cascade layers (base < layout < components < effects). Colour
+   tokens come in light/dark pairs resolved with light-dark(), with a
+   prefers-color-scheme fallback for browsers without it. Everything that
+   moves lives in the `effects` layer behind prefers-reduced-motion and
+   @supports, so the page is complete and static without it. Nothing animates
+   on its own: every animation is driven by scrolling, hover or focus, which
+   keeps the page clear of WCAG 2.2.2 (auto-playing motion needs a pause
+   control). Contrast of every text colour against its background, including
+   each gradient-text stop, was measured at >= 4.5:1 (body) or >= 3:1 (large). */
+
+@layer base, layout, components, effects;
 
 :root {
-  --gray-0: #fbfaf8;
-  --gray-1: #f0eee9;
-  --gray-5: #5c5a55;
-  --gray-8: #26251f;
-  --gray-9: #161512;
-  --dark-0: #121316;
-  --dark-1: #1c1e23;
-  --dark-5: #a3a6ad;
-  --dark-9: #ecedef;
-  --amber-light: #8a4b00;
-  --amber-dark: #f2b45c;
+  /* Tier 1: raw palette. */
+  --ink-light: #14121f;
+  --ink-dark: #eeecf6;
+  --muted-light: #57536b;
+  --muted-dark: #a9a5bc;
+  --bg-light: #f8f7fc;
+  --bg-dark: #0d0c14;
+  --raised-light: #ffffff;
+  --raised-dark: #18161f;
+  --line-light: #dedbea;
+  --line-dark: #2c2938;
+  --accent-light: #4b3bd0;
+  --accent-dark: #b4a9ff;
+  --pink-light: #b8306f;
+  --pink-dark: #ff8fbf;
+  --amber-light: #a85a00;
+  --amber-dark: #ffc069;
+  --violet: #7c5cff;
+  --rose: #ff5c9a;
+  --gold: #ffb347;
+  --teal: #2ec4b6;
 
-  --surface: var(--gray-0);
-  --surface-raised: var(--gray-1);
-  --text: var(--gray-9);
-  --text-muted: var(--gray-5);
-  --accent: var(--amber-light);
+  /* Tier 2: semantic tokens (fallback first, then light-dark()). */
+  --text: var(--ink-light);
+  --text-muted: var(--muted-light);
+  --surface: var(--bg-light);
+  --surface-raised: var(--raised-light);
+  --line: var(--line-light);
+  --accent: var(--accent-light);
+  --grad-1: var(--accent-light);
+  --grad-2: var(--pink-light);
+  --grad-3: var(--amber-light);
+  /* Strongest the glow can be while muted hero text keeps >= 4.5:1 and the
+     gradient name >= 3:1 against an unblurred blob centre (worst case):
+     light 30% gives 4.72 / 3.27; 38% failed at 4.24 / 2.93. */
+  --glow-strength: 30%;
 
   @media (prefers-color-scheme: dark) {
-    --surface: var(--dark-0);
-    --surface-raised: var(--dark-1);
-    --text: var(--dark-9);
-    --text-muted: var(--dark-5);
-    --accent: var(--amber-dark);
+    --text: var(--ink-dark);
+    --text-muted: var(--muted-dark);
+    --surface: var(--bg-dark);
+    --surface-raised: var(--raised-dark);
+    --line: var(--line-dark);
+    --accent: var(--accent-dark);
+    --grad-1: var(--accent-dark);
+    --grad-2: var(--pink-dark);
+    --grad-3: var(--amber-dark);
+    --glow-strength: 24%; /* dark: 30% failed muted text at 4.17; 26% gives 4.67 */
   }
 
   @supports (color: light-dark(white, black)) {
-    --surface: light-dark(var(--gray-0), var(--dark-0));
-    --surface-raised: light-dark(var(--gray-1), var(--dark-1));
-    --text: light-dark(var(--gray-9), var(--dark-9));
-    --text-muted: light-dark(var(--gray-5), var(--dark-5));
-    --accent: light-dark(var(--amber-light), var(--amber-dark));
+    --text: light-dark(var(--ink-light), var(--ink-dark));
+    --text-muted: light-dark(var(--muted-light), var(--muted-dark));
+    --surface: light-dark(var(--bg-light), var(--bg-dark));
+    --surface-raised: light-dark(var(--raised-light), var(--raised-dark));
+    --line: light-dark(var(--line-light), var(--line-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --grad-1: light-dark(var(--accent-light), var(--accent-dark));
+    --grad-2: light-dark(var(--pink-light), var(--pink-dark));
+    --grad-3: light-dark(var(--amber-light), var(--amber-dark));
   }
 
   color-scheme: light dark;
@@ -45,10 +84,27 @@
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
   --measure: 62ch;
+  --space-xs: 0.5rem;
   --space-s: 0.75rem;
   --space-m: 1.5rem;
-  --space-l: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
-  --radius: 1rem;
+  --space-l: clamp(3rem, 2rem + 5vw, 6rem);
+  --radius: 1.25rem;
+  --header-h: 4rem;
+  --shadow-soft:
+    0 1px 2px rgb(20 18 31 / 0.06),
+    0 4px 12px rgb(20 18 31 / 0.06),
+    0 16px 40px rgb(20 18 31 / 0.08);
+
+  /* Interpolation-space keyword, empty in browsers that predate it. */
+  --in-oklab: ;
+  --in-oklch: ;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+    --in-oklch: in oklch;
+  }
 }
 
 @layer base {
@@ -57,6 +113,7 @@
     color: var(--text);
     font-family: var(--font-body);
     line-height: 1.6;
+    scroll-padding-block-start: calc(var(--header-h) + 1rem);
   }
 
   body {
@@ -64,8 +121,15 @@
     overflow-wrap: break-word;
   }
 
+  /* The hero glow overhangs the content box by 40vw each side. Clip it on
+     main, not body: body's overflow propagates to the viewport, where the
+     page still measured 1656px wide at a 1280px window. */
+  main {
+    overflow-x: clip;
+  }
+
   h1, h2, h3 {
-    line-height: 1.2;
+    line-height: 1.15;
     text-wrap: balance;
   }
 
@@ -81,35 +145,32 @@
   :where(a:any-link):focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 3px;
-    border-radius: 0.25rem;
+    border-radius: 0.375rem;
   }
 
   img {
     max-inline-size: 100%;
     block-size: auto;
   }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 30%, transparent);
+  }
 }
 
 @layer layout {
   .site-header,
-  main,
+  main > section,
   .site-footer {
-    max-inline-size: 60rem;
+    max-inline-size: 64rem;
     margin-inline: auto;
     padding-inline: var(--space-m);
-  }
-
-  .site-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-s);
-    padding-block: var(--space-m);
+    box-sizing: border-box;
   }
 
   main > section {
     padding-block: var(--space-l) 0;
+    box-sizing: border-box;
   }
 
   main > section > :where(p, ol, ul) {
@@ -124,16 +185,84 @@
 }
 
 @layer components {
+  .skip-link {
+    position: absolute;
+    inset-block-start: -10rem;
+    inset-inline-start: var(--space-m);
+    z-index: 100;
+    padding: var(--space-xs) var(--space-s);
+    border-radius: 0.5rem;
+    background: var(--surface-raised);
+
+    &:focus-visible {
+      inset-block-start: var(--space-xs);
+    }
+  }
+
+  /* Frosted sticky bar. The stuck-state shadow uses a scroll-state query
+     (Chromium only today); elsewhere the bar still sticks, without it. */
+  .header-bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 10;
+    container: header-bar / scroll-state;
+  }
+
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-m);
+    min-block-size: var(--header-h);
+    padding-block: var(--space-xs);
+    box-sizing: border-box;
+    position: relative;
+  }
+
+  .header-bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-block-end: 1px solid transparent;
+    background: color-mix(in oklab, var(--surface) 72%, transparent);
+    backdrop-filter: blur(14px) saturate(1.4);
+  }
+
+  @container header-bar scroll-state(stuck: top) {
+    .site-header {
+      box-shadow: 0 1px 0 var(--line);
+    }
+  }
+
   .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
     color: inherit;
     font-weight: 700;
     text-decoration: none;
   }
 
+  .wordmark-mark {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2rem;
+    aspect-ratio: 1;
+    border-radius: 0.6rem;
+    /* White on these stops measures 7.41 and 5.69; on the brighter
+       --violet/--rose it was 4.35 and 2.90. */
+    background: linear-gradient(135deg var(--in-oklch), var(--accent-light), var(--pink-light));
+    color: #fff;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+
   .site-header nav ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem var(--space-s);
+    gap: 0.25rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -142,88 +271,278 @@
   .site-header nav a {
     display: inline-block;
     min-block-size: 1.5rem;
-    padding-block: 0.25rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
     color: var(--text-muted);
     text-decoration: none;
 
     &:hover {
-      color: var(--accent);
+      background: color-mix(in oklab, var(--accent) 12%, transparent);
+      color: var(--text);
     }
   }
 
+  /* Hero: blurred colour glow plus a dot grid that fades out downwards. */
   .hero {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     align-items: center;
     gap: var(--space-l);
+    padding-block: clamp(2rem, 1rem + 6vw, 6rem) var(--space-m);
 
-    @media (width < 40rem) {
+    @media (width < 44rem) {
       grid-template-columns: 1fr;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -6rem -40vw 0;
+      z-index: -2;
+      background:
+        radial-gradient(closest-side, color-mix(in oklab, var(--violet) var(--glow-strength), transparent), transparent) 10% 20% / 34rem 34rem no-repeat,
+        radial-gradient(closest-side, color-mix(in oklab, var(--rose) var(--glow-strength), transparent), transparent) 60% 0% / 30rem 30rem no-repeat,
+        radial-gradient(closest-side, color-mix(in oklab, var(--gold) var(--glow-strength), transparent), transparent) 75% 70% / 26rem 26rem no-repeat,
+        radial-gradient(closest-side, color-mix(in oklab, var(--teal) var(--glow-strength), transparent), transparent) 25% 90% / 24rem 24rem no-repeat;
+      filter: blur(40px);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -6rem -40vw 0;
+      z-index: -1;
+      --dot: color-mix(in oklab, var(--text) 14%, transparent);
+      background: radial-gradient(circle, var(--dot) 1px, transparent 1.5px) 0 0 / 1.5rem 1.5rem;
+      -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent);
+      mask-image: linear-gradient(to bottom, #000 30%, transparent);
     }
   }
 
+  .eyebrow {
+    margin: 0;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+  }
+
   .hero h1 {
-    margin-block: 0 var(--space-s);
-    font-size: clamp(2.25rem, 1.5rem + 3.5vw, 4rem);
+    margin-block: 0.25rem var(--space-m);
+    font-size: clamp(2.75rem, 1.5rem + 5.5vw, 5.5rem);
+    letter-spacing: -0.035em;
+    line-height: 1;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .gradient-text {
+    background: linear-gradient(100deg var(--in-oklch), var(--grad-1), var(--grad-2) 55%, var(--grad-3));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+    @media (forced-colors: active) {
+      background: none;
+      color: CanvasText;
+    }
   }
 
   .lede {
     margin-block: 0 var(--space-m);
-    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    font-size: clamp(1.125rem, 1rem + 0.6vw, 1.4rem);
+    max-inline-size: 34ch;
   }
 
-  .tags {
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
-  }
-
-  .hero-photo {
-    margin: 0;
-
-    img {
-      display: block;
-      inline-size: 100%;
-      max-block-size: 28rem;
-      object-fit: cover;
-      border-radius: var(--radius);
-    }
-
-    figcaption {
-      margin-block-start: 0.5rem;
-      color: var(--text-muted);
-      font-size: 0.875rem;
-    }
-
-    @media (width < 40rem) {
-      img {
-        max-block-size: 18rem;
-      }
-    }
-  }
-
-  .timeline {
-    display: grid;
-    gap: var(--space-s);
-    margin: 0;
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin: 0 0 var(--space-m);
     padding: 0;
     list-style: none;
 
     li {
-      padding: var(--space-s) var(--space-m);
-      border-inline-start: 3px solid var(--accent);
-      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: color-mix(in oklab, var(--surface-raised) 70%, transparent);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+  }
+
+  .cta,
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-block-size: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    box-sizing: border-box;
+    background: var(--surface-raised);
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .cta,
+  .pill-primary {
+    border-color: transparent;
+    background: var(--text);
+    color: var(--surface);
+  }
+
+  /* Photo: gradient frame, layered shadow, slight tilt. */
+  .hero-photo {
+    margin: 0;
+    justify-self: center;
+    inline-size: min(100%, 22rem);
+
+    figcaption {
+      margin-block-start: var(--space-s);
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      text-align: center;
+    }
+  }
+
+  .photo-frame {
+    padding: 0.4rem;
+    border-radius: calc(var(--radius) + 0.4rem);
+    background: linear-gradient(135deg var(--in-oklch), var(--violet), var(--rose) 50%, var(--gold));
+    box-shadow: var(--shadow-soft);
+    rotate: 2.5deg;
+
+    img {
+      display: block;
+      inline-size: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: var(--radius);
+    }
+
+    @media (width < 44rem) {
+      rotate: 0deg;
+      inline-size: min(100%, 18rem);
+      margin-inline: auto;
+    }
+
+    @supports (corner-shape: squircle) {
+      corner-shape: squircle;
+      border-radius: calc((var(--radius) + 0.4rem) * 2);
+
+      img {
+        corner-shape: squircle;
+        border-radius: calc(var(--radius) * 2);
+      }
+    }
+  }
+
+  /* Numbered section headings. */
+  main h2 {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-s);
+    margin-block: 0 var(--space-m);
+    font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+    letter-spacing: -0.02em;
+  }
+
+  .num {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.5em;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  /* Path: three connected steps, the current one highlighted. */
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    position: relative;
+    max-inline-size: none;
+
+    li {
+      position: relative;
+      padding: var(--space-m);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
       background: var(--surface-raised);
+      box-shadow: var(--shadow-soft);
     }
 
     h3 {
-      margin: 0;
-      font-size: 1.125rem;
+      margin: var(--space-s) 0 0;
+      font-size: 1.2rem;
     }
 
     p {
-      margin: 0.25rem 0 0;
+      margin: 0.35rem 0 0;
       color: var(--text-muted);
+    }
+
+    .current {
+      border: 2px solid transparent;
+      background:
+        linear-gradient(var(--surface-raised), var(--surface-raised)) padding-box,
+        linear-gradient(135deg var(--in-oklch), var(--violet), var(--rose), var(--gold)) border-box;
+    }
+  }
+
+  .step {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--accent) 14%, transparent);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .badge {
+    position: absolute;
+    inset-block-start: var(--space-m);
+    inset-inline-end: var(--space-m);
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: var(--text);
+    color: var(--surface);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  /* Contact card with a soft gradient wash. */
+  .contact-card {
+    padding: clamp(1.5rem, 1rem + 3vw, 3rem);
+    border: 1px solid var(--line);
+    border-radius: calc(var(--radius) * 1.5);
+    background:
+      radial-gradient(circle at 100% 0%, color-mix(in oklab, var(--rose) 16%, transparent), transparent 55%),
+      radial-gradient(circle at 0% 100%, color-mix(in oklab, var(--violet) 16%, transparent), transparent 55%),
+      var(--surface-raised);
+    box-shadow: var(--shadow-soft);
+
+    p {
+      max-inline-size: var(--measure);
+      color: var(--text-muted);
+      font-size: 1.1rem;
     }
   }
 
@@ -231,20 +550,42 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-s);
+    margin: var(--space-m) 0 0;
     padding: 0;
     list-style: none;
   }
+}
 
-  /* Scroll fade-ins (Modern Web Guidance: scroll-entry-exit-effects, motion).
-     Decorative, so progressive enhancement: browsers without scroll-driven
-     animations, and visitors who ask for reduced motion, get the static page.
-     Each block fades and rises over its first 150px of scroll into view.
-     Measured alternatives: `entry` finished within ~24px for a heading, too
-     fast to see; `cover 25%` grows with viewport height and left the footer
-     stuck at 0.92 opacity at the bottom of the page, where it is only ~181px
-     into view. There is no exit effect, so text never fades while read. */
+/* Everything that moves. Driven by scroll, hover or focus only. */
+@layer effects {
   @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .cta,
+    .pill,
+    .timeline li,
+    .photo-frame,
+    .site-header nav a {
+      transition: translate 0.2s ease-out, rotate 0.3s ease-out, box-shadow 0.2s ease-out, background-color 0.2s;
+    }
+
+    .cta:hover,
+    .pill:hover,
+    .timeline li:hover {
+      translate: 0 -3px;
+    }
+
+    .photo-frame:hover {
+      rotate: 0deg;
+    }
+
     @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      /* Fade-ins: each block fades and rises over its first 150px of scroll
+         into view. Measured: `entry` finished within ~24px for a heading;
+         `cover 25%` grows with viewport height and left the footer at 0.92
+         opacity at the bottom of the page, where it is only ~181px in view. */
       @keyframes fade-in-up {
         from {
           opacity: 0;
@@ -258,6 +599,41 @@
         animation: fade-in-up auto ease-out backwards;
         animation-timeline: view();
         animation-range: cover 0px cover 150px;
+      }
+    }
+
+    @supports (animation-timeline: scroll()) {
+      /* Reading-progress line along the bottom of the header bar. */
+      @keyframes grow-progress {
+        from {
+          scale: 0 1;
+        }
+      }
+
+      .header-bar::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: 0;
+        block-size: 2px;
+        background: linear-gradient(90deg var(--in-oklch), var(--violet), var(--rose), var(--gold));
+        transform-origin: 0 50%;
+        animation: grow-progress auto linear;
+        animation-timeline: scroll(root);
+      }
+
+      /* The hero glow drifts and fades as the page scrolls away from it. */
+      @keyframes glow-drift {
+        to {
+          translate: 0 8rem;
+          opacity: 0.4;
+        }
+      }
+
+      .hero::before {
+        animation: glow-drift auto linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0px 600px;
       }
     }
   }
